@@ -1,45 +1,42 @@
-"""Your Wallet's One-Line Yelp Review of Your Spending: one review line.
+"""A tired wallet reviews the owner who keeps tapping it awake.
 
-Writes the entry to /output/entry.txt. The wallet's grievance is
-not the spending itself: it is guarding one folded emergency $20
-from 2019 like a family heirloom, then being tapped awake for a
-$6.40 oat latte.
+Its evidence: one folded emergency twenty from 2019 guarded like
+an heirloom, set against a six-forty oat latte bought by tap
+without a glance at whether the wallet was even awake.
 """
 
-import os
+from pathlib import Path
 
-LINE = "★★☆☆☆ He guards one folded emergency $20 from 2019 like a family heirloom, then taps me for a $6.40 oat latte without asking if I'm awake."
-MAX_CHARS = 199
-
-OUTPUT_PATH = "/output/entry.txt"
-
-
-def validate(line: str) -> None:
-    if not 1 <= len(line) <= MAX_CHARS:
-        raise ValueError(f"entry length {len(line)} outside 1-{MAX_CHARS} chars")
-    if "\n" in line or "\r" in line or "\t" in line:
-        raise ValueError("entry must be one line")
-    if line != line.strip():
-        raise ValueError("entry must not have leading/trailing whitespace")
+VERDICT = (
+    "★★☆☆☆ He guards one folded emergency $20 from 2019 like a "
+    "family heirloom, then taps me for a $6.40 oat latte without "
+    "asking if I'm awake."
+)
+CEILING = 199
+TARGET = Path("/output/entry.txt")
 
 
-def word_count(line: str) -> int:
-    return len(line.split())
+def inspect(text):
+    """Keep the verdict inside the bounty's one-line rules."""
+    if len(text) == 0:
+        raise ValueError("verdict is empty")
+    if len(text) > CEILING:
+        raise ValueError(f"verdict runs {len(text)} chars, ceiling {CEILING}")
+    if text != text.strip():
+        raise ValueError("verdict has stray edge whitespace")
+    if any(ch in text for ch in "\n\r\t"):
+        raise ValueError("verdict must be a single line")
 
 
-def main() -> None:
-    validate(LINE)
-    os.makedirs(os.path.dirname(OUTPUT_PATH), exist_ok=True)
-    with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as f:
-        f.write(LINE)
-    with open(OUTPUT_PATH, encoding="utf-8") as f:
-        if f.read() != LINE:
-            raise IOError(f"written entry does not match LINE in {OUTPUT_PATH}")
-    print(
-        f"Entry written: {len(LINE)} chars, {word_count(LINE)} words "
-        f"to {OUTPUT_PATH}"
-    )
+def deliver():
+    inspect(VERDICT)
+    TARGET.parent.mkdir(parents=True, exist_ok=True)
+    TARGET.write_text(VERDICT, encoding="utf-8")
+    if TARGET.read_text(encoding="utf-8") != VERDICT:
+        raise OSError("stored verdict does not match the source text")
+    words = len(VERDICT.split())
+    print(f"wallet verdict stored: {len(VERDICT)} of {CEILING} chars, {words} words")
 
 
 if __name__ == "__main__":
-    main()
+    deliver()
